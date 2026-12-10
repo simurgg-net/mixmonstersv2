@@ -1,4 +1,4 @@
-// Açılış ekranı: "Play" butonuna basınca Sayfa 1 konuşması (1.mp3) başlar
+// Açılış ekranı: "Play" butonuna basınca arka plan müziği başlar ve Sayfa 1 konuşması (1.mp3) çalar
 class BaslikEkrani {
   constructor(oyun) {
     this.oyun = oyun;
@@ -7,7 +7,8 @@ class BaslikEkrani {
   ekraniAc() {
     const oyun = this.oyun;
     oyun.durum.bastanBasla();
-    oyun.muzikKutusu.muzigiDurdur();
+    // Eğer oyun "Play again" ile başa döndüyse müzik yüksek seviyede çalmaya devam etsin
+    oyun.muzikKutusu.sesiYukselt();
     oyun.ilerlemeNoktalari.noktalariGizle();
     oyun.sahne.herkesiYerlestir(
       DedektifCizici.dedektifleriCiz(),
@@ -25,13 +26,14 @@ class BaslikEkrani {
   oyunuBaslat() {
     const oyun = this.oyun;
     oyun.sesBaglami.sesMotorunuUyandir();
+    oyun.muzikKutusu.muzigiBaslat();
     oyun.profesor.profesorKonussun(
       "The substances in my laboratory mixed together and created mixture monsters! I’m assigning you the role of matter detectives to resolve this situation.",
       "Let’s investigate",
       () => oyun.ekranlar.dosya.ekraniAc(),
       "",
       "",
-      SES_HARITASI.acilisKonusmasi // Sayfa 1 -> 1.mp3
+      SES_HARITASI.acilisKonusmasi // Sayfa 1 -> 1.mp3 (çalarken müzik kısılır, bitince yükselir)
     );
   }
 }

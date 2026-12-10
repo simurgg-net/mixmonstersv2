@@ -1,4 +1,4 @@
-// Profesörün MP3 ses kayıtlarını yönetir ve arka plan müziği ile senkronize çalışır
+// Profesörün MP3 ses kayıtlarını oynatır ve konuşma süresince arka plan müziğini kısar (Audio Ducking)
 class KonusmaSesi {
   constructor(sesDurumu, muzikKutusu) {
     this.sesDurumu = sesDurumu;
@@ -6,7 +6,7 @@ class KonusmaSesi {
     this.aktifSes = null;
   }
 
-  // Belirtilen MP3 dosyasını çalar; dosya yüklenemezse yedek metin okumaya düşer
+  // Belirtilen MP3 dosyasını oynatır; çalarken müziği kısar, bitince müziği yükseltir
   sesDosyasiCal(dosyaYolu, yedekYazi, bitince) {
     this.okumayiDurdur(false);
 
@@ -15,9 +15,9 @@ class KonusmaSesi {
       return;
     }
 
-    // Profesör konuşurken arka plan müziği durur (Canva Storyboard kuralı)
+    // Ses olan kısımlarda arka plan müziğini kapatmadan kısık seviyeye al
     if (this.muzikKutusu) {
-      this.muzikKutusu.muzigiDurdur();
+      this.muzikKutusu.sesiKis();
     }
 
     if (!dosyaYolu) {
@@ -26,13 +26,12 @@ class KonusmaSesi {
     }
 
     try {
-      // Boşluklu MP3 dosya isimlerinin tarayıcıda sorunsuz çözülmesi için encodeURI kullanılır
       const ses = new Audio(encodeURI(dosyaYolu));
       this.aktifSes = ses;
 
       ses.onended = () => {
         this.aktifSes = null;
-        this.konusmaSonrasiMuzigiBaslat();
+        this.konusmaSonrasiMuzigiYukselt();
         if (bitince) bitince();
       };
 
@@ -56,29 +55,30 @@ class KonusmaSesi {
     try {
       speechSynthesis.cancel();
       if (!yazi || this.sesDurumu.susturuldu) {
-        this.konusmaSonrasiMuzigiBaslat();
+        this.konusmaSonrasiMuzigiYukselt();
         return;
       }
       const konusma = new SpeechSynthesisUtterance(yazi);
       konusma.lang = "en-US";
       konusma.rate = 0.95;
       konusma.onend = () => {
-        this.konusmaSonrasiMuzigiBaslat();
+        this.konusmaSonrasiMuzigiYukselt();
         if (bitince) bitince();
       };
       speechSynthesis.speak(konusma);
     } catch (hata) {
-      this.konusmaSonrasiMuzigiBaslat();
+      this.konusmaSonrasiMuzigiYukselt();
     }
   }
 
-  konusmaSonrasiMuzigiBaslat() {
+  konusmaSonrasiMuzigiYukselt() {
     if (this.muzikKutusu && !this.sesDurumu.susturuldu) {
-      this.muzikKutusu.muzigiBaslat();
+      this.muzikKutusu.sesiYukselt();
     }
   }
 
-  okumayiDurdur(muzigiDevamEttir = true) {
+  // Aktif konuşmayı durdurur ve istenirse arka plan müziğini tekrar yüksek seviyeye çıkarır
+  okumayiDurdur(muzigiYukselt = true) {
     if (this.aktifSes) {
       this.aktifSes.pause();
       this.aktifSes.currentTime = 0;
@@ -88,8 +88,8 @@ class KonusmaSesi {
       speechSynthesis.cancel();
     } catch (hata) {}
 
-    if (muzigiDevamEttir) {
-      this.konusmaSonrasiMuzigiBaslat();
+    if (muzigiYukselt) {
+      this.konusmaSonrasiMuzigiYukselt();
     }
   }
 }

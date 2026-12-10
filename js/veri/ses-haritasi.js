@@ -1,5 +1,8 @@
-// Canva Storyboard (Sayfa 1-33) sırasına göre MP3 ses kayıtları haritası
+// Canva Storyboard (Sayfa 1-33) sırasına göre ses kayıtları ve arka plan müziği haritası
 const SES_HARITASI = Object.freeze({
+  // Tüm slaytlarda döngü halinde çalacak arka plan müziği (gönderdiğin videonun ses dosyası)
+  arkaPlanMuzigi: "sesler/video_1.mp4",
+
   // Sayfa 1: Açılış ekranında profesörün görev ataması
   acilisKonusmasi: "sesler/1.mp3",
 

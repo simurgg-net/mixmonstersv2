@@ -35,7 +35,7 @@ class RozetEkrani {
     setTimeout(() => oyun.konfeti.konfetiPatlat(), 500);
 
     Dom.bul(ELEMAN.devamButonu).onclick = () => {
-      oyun.konusmaSesi.okumayiDurdur(false);
+      oyun.konusmaSesi.okumayiDurdur(true); // Konuşmayı kes ve arka plan müziğini yüksek sese döndür
       oyun.ekranlar.baslik.ekraniAc();
     };
   }
