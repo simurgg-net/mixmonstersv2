@@ -3,55 +3,62 @@ class MuzikKutusu {
   constructor(sesDurumu, notaCalici) {
     this.sesDurumu = sesDurumu;
     this.notaCalici = notaCalici;
-    this.muzikSesi = null;
+    this.muzikOynatici = null;
 
-    // Ses seviyeleri: Boş ekranlarda %65, profesör konuşurken %14 (kapatmadan alttan devam eder)
+    // Ses seviyeleri: Konuşma olmayan boş sahnelerde %65, konuşma varken %14 (kapatmadan alttan devam eder)
     this.normalSesSeviyesi = 0.65;
     this.kisikSesSeviyesi = 0.14;
     this.gecisZamanlayicisi = null;
   }
 
   muzigiHazirla() {
-    if (this.muzikSesi) {
-      return this.muzikSesi;
+    if (this.muzikOynatici) {
+      return this.muzikOynatici;
     }
     const dosyaYolu = (typeof SES_HARITASI !== "undefined" && SES_HARITASI.arkaPlanMuzigi)
       ? SES_HARITASI.arkaPlanMuzigi
-      : "sesler/video_1.mp4";
+      : "sesler/The_Microscope_Waltz.mp4";
 
-    const ses = new Audio(encodeURI(dosyaYolu));
-    ses.loop = true; // Tüm slayt boyunca kesintisiz döngü
-    ses.volume = this.normalSesSeviyesi;
-    this.muzikSesi = ses;
-    return ses;
+    // MP4 dosyasının ses kanalını tarayıcıda sorunsuz oynatmak için gizli video elementi kullanıyoruz
+    const oynatici = document.createElement("video");
+    oynatici.src = encodeURI(dosyaYolu);
+    oynatici.loop = true;
+    oynatici.preload = "auto";
+    oynatici.playsInline = true;
+    oynatici.volume = this.normalSesSeviyesi;
+    oynatici.style.display = "none";
+    document.body.appendChild(oynatici);
+
+    this.muzikOynatici = oynatici;
+    return oynatici;
   }
 
-  // Oyunu başlatınca arka plan müziğini kesintisiz başlatır (durdurulmaz, yalnızca seviyesi değişir)
+  // Arka plan müziğini başlatır ve kesintisiz döngüde tutar
   muzigiBaslat() {
     if (this.sesDurumu.susturuldu) {
       return;
     }
-    const ses = this.muzigiHazirla();
-    if (ses.paused) {
-      const oynatmaSozu = ses.play();
+    const oynatici = this.muzigiHazirla();
+    if (oynatici.paused) {
+      const oynatmaSozu = oynatici.play();
       if (oynatmaSozu !== undefined) {
         oynatmaSozu.catch(() => {});
       }
     }
   }
 
-  // Profesör konuşurken müziği kapatmaz, sesini yumuşakça kısar (Audio Ducking)
+  // Konuşma olan sahnelerde müziği kapatmaz, sesini yumuşakça %14 seviyesine kısar (Audio Ducking)
   sesiKis() {
-    if (!this.muzikSesi || this.sesDurumu.susturuldu) {
+    if (this.sesDurumu.susturuldu) {
       return;
     }
     this.muzigiBaslat();
     this.sesSeviyesineYumusakGec(this.kisikSesSeviyesi);
   }
 
-  // Konuşma olmayan boş slaytlarda müziği tekrar yüksek seviyeye çıkarır
+  // Konuşma olmayan boş sahnelerde müziği tekrar %65 seviyesine yükseltir
   sesiYukselt() {
-    if (!this.muzikSesi || this.sesDurumu.susturuldu) {
+    if (this.sesDurumu.susturuldu) {
       return;
     }
     this.muzigiBaslat();
@@ -60,19 +67,19 @@ class MuzikKutusu {
 
   // Ani ses sıçramalarını önlemek için 250ms içinde yumuşak ses geçişi yapar
   sesSeviyesineYumusakGec(hedefSeviye) {
-    if (!this.muzikSesi) {
+    if (!this.muzikOynatici) {
       return;
     }
     clearInterval(this.gecisZamanlayicisi);
     const adimSayisi = 10;
-    const baslangic = this.muzikSesi.volume;
+    const baslangic = this.muzikOynatici.volume;
     const fark = hedefSeviye - baslangic;
     let adim = 0;
 
     this.gecisZamanlayicisi = setInterval(() => {
       adim++;
       const yeniSeviye = baslangic + (fark * (adim / adimSayisi));
-      this.muzikSesi.volume = Math.max(0, Math.min(1, yeniSeviye));
+      this.muzikOynatici.volume = Math.max(0, Math.min(1, yeniSeviye));
       if (adim >= adimSayisi) {
         clearInterval(this.gecisZamanlayicisi);
       }
@@ -82,8 +89,8 @@ class MuzikKutusu {
   // Yalnızca sağ üstteki "Sesi Kapat" butonuna basıldığında tamamen duraklatır
   muzigiDurdur() {
     clearInterval(this.gecisZamanlayicisi);
-    if (this.muzikSesi && !this.muzikSesi.paused) {
-      this.muzikSesi.pause();
+    if (this.muzikOynatici && !this.muzikOynatici.paused) {
+      this.muzikOynatici.pause();
     }
   }
 }
