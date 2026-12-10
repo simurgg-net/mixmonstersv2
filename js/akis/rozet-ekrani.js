@@ -1,4 +1,4 @@
-// Final ekranı: Matter Master rozeti takdimi (Sayfa 33 -> 33.mp3)
+// Final ekranı: Matter Master rozeti takdimi (Sahne 33 -> sesler/33.mp3)
 class RozetEkrani {
   constructor(oyun) {
     this.oyun = oyun;
@@ -30,12 +30,12 @@ class RozetEkrani {
       `<button class="btn" id="${ELEMAN.devamButonu}">Play again</button>`
     );
 
-    oyun.konusmaSesi.sesDosyasiCal(SES_HARITASI.rozetTakdimi, yazi);
+    oyun.konusmaSesi.sesDosyasiCal(SesHaritasi.sahneSesiGetir(33), yazi);
     oyun.konfeti.konfetiPatlat();
     setTimeout(() => oyun.konfeti.konfetiPatlat(), 500);
 
     Dom.bul(ELEMAN.devamButonu).onclick = () => {
-      oyun.konusmaSesi.okumayiDurdur(true); // Konuşmayı kes ve arka plan müziğini yüksek sese döndür
+      oyun.konusmaSesi.okumayiDurdur(true);
       oyun.ekranlar.baslik.ekraniAc();
     };
   }

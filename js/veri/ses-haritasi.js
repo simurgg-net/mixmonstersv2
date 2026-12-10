@@ -1,29 +1,31 @@
-// Canva Storyboard (Sayfa 1-33) sırasına göre ses kayıtları ve arka plan müziği haritası
-const SES_HARITASI = Object.freeze({
-  // Tüm slaytlarda kesintisiz çalacak arka plan müziği
-  arkaPlanMuzigi: "sesler/The_Microscope_Waltz.mp4",
+// Canva Storyboard (Sayfa 1-33) + Intro (0) için dinamik ses haritası (for döngüsüyle oluşturulur)
+class SesHaritasi {
+  static olustur() {
+    const harita = {
+      0: "sesler/0.mp4" // Tüm slaytlar boyunca dönen intro / arka plan müziği
+    };
 
-  // Sayfa 1: Açılış ekranında profesörün görev ataması
-  acilisKonusmasi: "sesler/1.mp3",
+    // Konuşma olan sahne numaraları (1'den 33'e kadar)
+    const konusmaSahneleri = [
+      1,
+      4, 5, 7, 8, 10, 11, 12,
+      14, 15, 17, 18, 20, 21, 22,
+      24, 25, 27, 28, 30, 31, 32, 33
+    ];
 
-  // Sayfa 4, 7, 10, 14, 17, 20, 24, 27, 30: Doğru cevap sonrası övgü
-  dogruCevapTebrigi: "sesler/30 27 24 20 17 14 7 4 10.mp3",
+    for (let sahneNo = 1; sahneNo <= 33; sahneNo++) {
+      if (konusmaSahneleri.includes(sahneNo)) {
+        harita[sahneNo] = `sesler/${sahneNo}.mp3`;
+      }
+    }
 
-  // Sayfa 5, 8, 11: 1. Aşama (Katı-Sıvı-Gaz) yanlış cevap ipucu
-  asama1Yanlis: "sesler/5 8 11.mp3",
+    return Object.freeze(harita);
+  }
 
-  // Sayfa 12: 1. Aşama bitip 2. Aşamaya (Homojen-Heterojen) geçiş duyurusu
-  asama2Gecis: "sesler/12.mp3",
+  // Sahne numarasına göre ilgili ses yolunu döndürür (Boş sahnelerde null döner)
+  static sahneSesiGetir(sahneNo) {
+    return SES_HARITASI[sahneNo] || null;
+  }
+}
 
-  // Sayfa 15, 18, 21: 2. Aşama (Homojen-Heterojen) yanlış cevap ipucu
-  asama2Yanlis: "sesler/15 18 21.mp3",
-
-  // Sayfa 22, 25, 28, 31: 3. Aşama (Ayırma Yöntemleri) konu anlatımı ve yanlış cevap ipucu
-  asama3AnlatimVeYanlis: "sesler/22 25 28 31.mp3",
-
-  // Sayfa 32: Tüm canavarlar temizlendiğinde final konuşması
-  oyunSonuTebrigi: "sesler/32.mp3",
-
-  // Sayfa 33: "Matter Master" rozeti takdim konuşması
-  rozetTakdimi: "sesler/33.mp3"
-});
+const SES_HARITASI = SesHaritasi.olustur();

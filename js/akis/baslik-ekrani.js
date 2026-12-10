@@ -1,4 +1,4 @@
-// Açılış ekranı: "Play" butonuna basınca arka plan müziği başlar ve Sayfa 1 konuşması (1.mp3) çalar
+// Açılış ekranı: "Play" butonuna basınca Sahne 0 (intro) başlar ve Sahne 1 konuşması (1.mp3) çalar
 class BaslikEkrani {
   constructor(oyun) {
     this.oyun = oyun;
@@ -7,8 +7,7 @@ class BaslikEkrani {
   ekraniAc() {
     const oyun = this.oyun;
     oyun.durum.bastanBasla();
-    // Eğer oyun "Play again" ile başa döndüyse müzik yüksek seviyede çalmaya devam etsin
-    oyun.muzikKutusu.sesiYukselt();
+    oyun.muzikKutusu.sesiYukselt(); // Boş açılış sahnesi -> intro yüksek seste
     oyun.ilerlemeNoktalari.noktalariGizle();
     oyun.sahne.herkesiYerlestir(
       DedektifCizici.dedektifleriCiz(),
@@ -33,7 +32,7 @@ class BaslikEkrani {
       () => oyun.ekranlar.dosya.ekraniAc(),
       "",
       "",
-      SES_HARITASI.acilisKonusmasi // Sayfa 1 -> 1.mp3 (çalarken müzik kısılır, bitince yükselir)
+      SesHaritasi.sahneSesiGetir(1) // Sahne 1 -> sesler/1.mp3 (çalarken intro kısılır, bitince yükselir)
     );
   }
 }

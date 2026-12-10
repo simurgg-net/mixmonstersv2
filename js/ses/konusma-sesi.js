@@ -1,4 +1,4 @@
-// Profesörün MP3 ses kayıtlarını oynatır ve konuşma süresince arka plan müziğini kısar (Audio Ducking)
+// Profesörün sahne MP3 kayıtlarını oynatır ve konuşma bitince intro müziğini tekrar yüksek sese alır
 class KonusmaSesi {
   constructor(sesDurumu, muzikKutusu) {
     this.sesDurumu = sesDurumu;
@@ -6,7 +6,7 @@ class KonusmaSesi {
     this.aktifSes = null;
   }
 
-  // Belirtilen MP3 dosyasını oynatır; çalarken müziği kısar, bitince müziği yükseltir
+  // Sahneye ait MP3 dosyasını çalar; dosya yoksa (boş sahne ise) intro müziğini yükseltir
   sesDosyasiCal(dosyaYolu, yedekYazi, bitince) {
     this.okumayiDurdur(false);
 
@@ -15,18 +15,21 @@ class KonusmaSesi {
       return;
     }
 
-    // Ses olan kısımlarda arka plan müziğini kapatmadan kısık seviyeye al
+    if (!dosyaYolu) {
+      if (this.muzikKutusu) {
+        this.muzikKutusu.sesiYukselt();
+      }
+      if (bitince) bitince();
+      return;
+    }
+
+    // Profesör konuşurken intro müziğini kapatmadan %12 seviyesine kıs
     if (this.muzikKutusu) {
       this.muzikKutusu.sesiKis();
     }
 
-    if (!dosyaYolu) {
-      this.yedekMetinOku(yedekYazi, bitince);
-      return;
-    }
-
     try {
-      const ses = new Audio(encodeURI(dosyaYolu));
+      const ses = new Audio(dosyaYolu);
       this.aktifSes = ses;
 
       ses.onended = () => {
@@ -77,7 +80,6 @@ class KonusmaSesi {
     }
   }
 
-  // Aktif konuşmayı durdurur ve istenirse arka plan müziğini tekrar yüksek seviyeye çıkarır
   okumayiDurdur(muzigiYukselt = true) {
     if (this.aktifSes) {
       this.aktifSes.pause();

@@ -1,4 +1,4 @@
-// Profesör konuşsun: daktilo yazısı + MP3 ses kaydı + devam butonu
+// Profesör konuşsun: daktilo yazısı + ilgili sahne MP3 kaydı + devam butonu
 class ProfesorKonusmasi {
   constructor(oyun) {
     this.oyun = oyun;
@@ -23,7 +23,7 @@ class ProfesorKonusmasi {
 
     Dom.bul(ELEMAN.devamButonu).onclick = () => {
       oyun.yaziMakinesi.yazmayiDurdur();
-      oyun.konusmaSesi.okumayiDurdur(true);
+      oyun.konusmaSesi.okumayiDurdur(true); // Butona basılınca konuşma biter, boş sahneye geçildiği için intro yükselir
       butonaBasilinca();
     };
   }

@@ -1,13 +1,13 @@
-// Tüm slaytlar boyunca kesintisiz çalan ve konuşma anlarında sesini kısan (Audio Ducking) arka plan müziği yöneticisi
+// Intro müziğini (sesler/0.mp4) tüm slaytlarda kesintisiz çalar; boş sayfalarda yüksek (%85), konuşmalı sayfalarda kısık (%12) tutar
 class MuzikKutusu {
   constructor(sesDurumu, notaCalici) {
     this.sesDurumu = sesDurumu;
     this.notaCalici = notaCalici;
     this.muzikOynatici = null;
 
-    // Ses seviyeleri: Konuşma olmayan boş sahnelerde %65, konuşma varken %14 (kapatmadan alttan devam eder)
-    this.normalSesSeviyesi = 0.65;
-    this.kisikSesSeviyesi = 0.14;
+    // Boş sayfalarda yüksek ses (%85), profesör konuşurken kısık ses (%12 - kapatmadan alttan devam eder)
+    this.yuksekSesSeviyesi = 0.85;
+    this.kisikSesSeviyesi = 0.12;
     this.gecisZamanlayicisi = null;
   }
 
@@ -15,17 +15,14 @@ class MuzikKutusu {
     if (this.muzikOynatici) {
       return this.muzikOynatici;
     }
-    const dosyaYolu = (typeof SES_HARITASI !== "undefined" && SES_HARITASI.arkaPlanMuzigi)
-      ? SES_HARITASI.arkaPlanMuzigi
-      : "sesler/The_Microscope_Waltz.mp4";
+    const dosyaYolu = SesHaritasi.sahneSesiGetir(0) || "sesler/0.mp4";
 
-    // MP4 dosyasının ses kanalını tarayıcıda sorunsuz oynatmak için gizli video elementi kullanıyoruz
     const oynatici = document.createElement("video");
-    oynatici.src = encodeURI(dosyaYolu);
+    oynatici.src = dosyaYolu;
     oynatici.loop = true;
     oynatici.preload = "auto";
     oynatici.playsInline = true;
-    oynatici.volume = this.normalSesSeviyesi;
+    oynatici.volume = this.yuksekSesSeviyesi;
     oynatici.style.display = "none";
     document.body.appendChild(oynatici);
 
@@ -33,7 +30,6 @@ class MuzikKutusu {
     return oynatici;
   }
 
-  // Arka plan müziğini başlatır ve kesintisiz döngüde tutar
   muzigiBaslat() {
     if (this.sesDurumu.susturuldu) {
       return;
@@ -47,7 +43,7 @@ class MuzikKutusu {
     }
   }
 
-  // Konuşma olan sahnelerde müziği kapatmaz, sesini yumuşakça %14 seviyesine kısar (Audio Ducking)
+  // Konuşma olan sayfalarda intro müziğini kapatmaz, %12 seviyesine kısar
   sesiKis() {
     if (this.sesDurumu.susturuldu) {
       return;
@@ -56,22 +52,21 @@ class MuzikKutusu {
     this.sesSeviyesineYumusakGec(this.kisikSesSeviyesi);
   }
 
-  // Konuşma olmayan boş sahnelerde müziği tekrar %65 seviyesine yükseltir
+  // Konuşma olmayan boş sayfalarda intro müziğini %85 yüksek sese çıkarır
   sesiYukselt() {
     if (this.sesDurumu.susturuldu) {
       return;
     }
     this.muzigiBaslat();
-    this.sesSeviyesineYumusakGec(this.normalSesSeviyesi);
+    this.sesSeviyesineYumusakGec(this.yuksekSesSeviyesi);
   }
 
-  // Ani ses sıçramalarını önlemek için 250ms içinde yumuşak ses geçişi yapar
   sesSeviyesineYumusakGec(hedefSeviye) {
     if (!this.muzikOynatici) {
       return;
     }
     clearInterval(this.gecisZamanlayicisi);
-    const adimSayisi = 10;
+    const adimSayisi = 8;
     const baslangic = this.muzikOynatici.volume;
     const fark = hedefSeviye - baslangic;
     let adim = 0;
@@ -86,7 +81,6 @@ class MuzikKutusu {
     }, 25);
   }
 
-  // Yalnızca sağ üstteki "Sesi Kapat" butonuna basıldığında tamamen duraklatır
   muzigiDurdur() {
     clearInterval(this.gecisZamanlayicisi);
     if (this.muzikOynatici && !this.muzikOynatici.paused) {

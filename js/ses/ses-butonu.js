@@ -21,7 +21,7 @@ class SesButonu {
         this.muzikKutusu.muzigiDurdur();
       }
     } else if (this.muzikKutusu) {
-      this.muzikKutusu.muzigiBaslat();
+      this.muzikKutusu.sesiYukselt();
     }
   }
 

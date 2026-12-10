@@ -1,4 +1,4 @@
-// Doğru cevap sonrası tebrik ve aşama geçişlerini yönetir
+// Doğru cevap sonrası ilgili sahne numarasının MP3 kaydını (4,7,10,12,14,17,20,22,24,27,30,32) çalar
 class TebrikEkrani {
   constructor(oyun) {
     this.oyun = oyun;
@@ -10,7 +10,7 @@ class TebrikEkrani {
     const sonCanavarMi = durum.canavarSirasi == 2;
     const sonAsamaMi = durum.asamaSirasi == 2;
 
-    // Sayfa 32: Tüm ayırma işlemleri tamamlandı
+    // Sahne 32: Tüm ayırma işlemleri tamamlandı -> sesler/32.mp3
     if (sonAsamaMi && sonCanavarMi) {
       oyun.profesor.profesorKonussun(
         "You completed the separation process correctly! The monsters have been cleared away. Thank you.",
@@ -18,12 +18,15 @@ class TebrikEkrani {
         () => oyun.ekranlar.rozet.ekraniAc(),
         "",
         "",
-        SES_HARITASI.oyunSonuTebrigi // 32.mp3
+        SesHaritasi.sahneSesiGetir(32)
       );
       return;
     }
 
-    // Sayfa 4, 7, 10, 14, 17, 20, 24, 27, 30: Doğru cevap tebriği
+    // Sahne 4, 7, 10, 14, 17, 20, 24, 27, 30: Her canavar sonrası kendi sahne numarasının MP3'ü çalar
+    const aktifAsama = ASAMA_LISTESI[durum.asamaSirasi];
+    const dogruSahneNo = aktifAsama.dogruSahneNolari[durum.canavarSirasi];
+
     oyun.profesor.profesorKonussun(
       "Great job! You’re doing very well!",
       "Next",
@@ -36,7 +39,7 @@ class TebrikEkrani {
       },
       "",
       "",
-      SES_HARITASI.dogruCevapTebrigi // 30 27 24 20 17 14 7 4 10.mp3
+      SesHaritasi.sahneSesiGetir(dogruSahneNo)
     );
   }
 
@@ -48,20 +51,20 @@ class TebrikEkrani {
     durum.canavarSirasi = 0;
     oyun.ilerlemeNoktalari.noktalariBoya(durum);
 
-    // Sayfa 22: 2. aşamadan 3. aşamaya geçerken ayırma yöntemleri kartlarını göster
     let ekstraKartlar = "";
     if (bitenAsamaSirasi == 1) {
       ekstraKartlar = KartListesi.kartlariHtmlYap(ASAMA_LISTESI[2].kartlar);
     }
 
-    // Sayfa 12 (12.mp3) ve Sayfa 22 (22 25 28 31.mp3)
+    // Sahne 12 (12.mp3) veya Sahne 22 (22.mp3)
+    const gecisSahneNo = ASAMA_LISTESI[bitenAsamaSirasi].sonrakiSahneNo;
     oyun.profesor.profesorKonussun(
       ASAMA_LISTESI[bitenAsamaSirasi].sonrakiYazi,
       "Continue",
       () => oyun.ekranlar.soru.ekraniAc(),
       ekstraKartlar,
       "",
-      ASAMA_LISTESI[bitenAsamaSirasi].sonrakiSes
+      SesHaritasi.sahneSesiGetir(gecisSahneNo)
     );
   }
 
